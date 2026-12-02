@@ -1,0 +1,53 @@
+{
+  "fallback": [
+    "No estoy seguro de haber entendido. ¿Puedes escribirlo de otra forma? También puedes escribir *ayuda* para ver lo que sé hacer.",
+    "Mmm, eso no lo tengo claro todavía. Prueba con otras palabras o escribe *ayuda*."
+  ],
+  "intents": [
+    {
+      "tag": "saludo",
+      "examples": ["hola", "buenos dias", "buenas tardes", "buenas noches", "hey", "que mas", "holi", "buenas", "saludos", "hola como estas", "ey hola", "hello"],
+      "responses": ["¡Hola! 👋 Soy el asistente virtual. ¿En qué te puedo ayudar?", "¡Hola! Qué gusto saludarte. ¿Cómo te ayudo hoy?"]
+    },
+    {
+      "tag": "despedida",
+      "examples": ["chao", "adios", "hasta luego", "nos vemos", "bye", "hasta pronto", "me voy", "que estes bien", "listo gracias chao", "hasta mañana"],
+      "responses": ["¡Hasta pronto! Aquí estaré cuando me necesites. 👋", "¡Chao! Que tengas un excelente día."]
+    },
+    {
+      "tag": "agradecimiento",
+      "examples": ["gracias", "muchas gracias", "mil gracias", "te agradezco", "super gracias", "gracias por la ayuda", "eres muy amable", "perfecto gracias", "genial gracias", "thanks"],
+      "responses": ["¡Con gusto! 😊", "¡Para eso estoy! Si necesitas algo más, escríbeme."]
+    },
+    {
+      "tag": "horarios",
+      "examples": ["a que hora abren", "cual es el horario", "horario de atencion", "que dias atienden", "hasta que hora atienden", "abren los domingos", "estan abiertos hoy", "a que hora cierran", "cuando puedo ir", "horarios"],
+      "responses": ["Nuestro horario de atención es de lunes a viernes de 8:00 a. m. a 6:00 p. m. y sábados de 9:00 a. m. a 1:00 p. m."]
+    },
+    {
+      "tag": "precios",
+      "examples": ["cuanto cuesta", "que precio tiene", "cuales son los precios", "valor del servicio", "cuanto vale", "me das los precios", "tarifas", "cuanto cobran", "precio", "costos"],
+      "responses": ["Los precios dependen del servicio. Cuéntame cuál te interesa y con gusto te doy un valor, o escribe *asesor* para hablar con una persona."]
+    },
+    {
+      "tag": "ubicacion",
+      "examples": ["donde estan ubicados", "cual es la direccion", "donde queda", "como llego", "en que ciudad estan", "donde los encuentro", "ubicacion", "direccion", "tienen sede fisica", "donde atienden"],
+      "responses": ["Estamos en Medellín, Antioquia. Escribe *asesor* si necesitas la dirección exacta o indicaciones para llegar."]
+    },
+    {
+      "tag": "asesor",
+      "examples": ["quiero hablar con una persona", "necesito un asesor", "comunicame con un humano", "hablar con alguien", "pasame con un agente", "quiero atencion personalizada", "asesor", "me pueden llamar", "necesito ayuda de una persona", "quiero hablar con soporte"],
+      "responses": ["Claro, en breve una persona de nuestro equipo te contactará por este mismo chat. 🙌"]
+    },
+    {
+      "tag": "ayuda",
+      "examples": ["ayuda", "que puedes hacer", "como funcionas", "que sabes hacer", "opciones", "menu", "que servicios tienes", "en que me puedes ayudar", "necesito ayuda", "comandos"],
+      "responses": ["Puedo ayudarte con:\n• Horarios\n• Precios\n• Ubicación\n• Hablar con un asesor\n\nEscríbeme tu pregunta con tus propias palabras."]
+    },
+    {
+      "tag": "identidad",
+      "examples": ["quien eres", "como te llamas", "eres un robot", "eres una persona", "eres humano", "con quien hablo", "cual es tu nombre", "eres un bot", "que eres"],
+      "responses": ["Soy un asistente virtual que usa un modelo de machine learning para entender tus mensajes. No soy una persona, pero puedo conectarte con una si lo necesitas."]
+    }
+  ]
+}

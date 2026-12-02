@@ -1,11 +1,15 @@
 # 🧠 Machine Learning — De la ingesta de datos al despliegue en la nube
 
-Repositorio de trabajo del trimestre con **dos proyectos desplegados y funcionando**:
+Repositorio de trabajo del trimestre con **cuatro proyectos de machine learning**:
 
-- 🏠 **Regresión lineal**: estimador del precio de viviendas, expuesto como API REST y consumido por una web estática en **Railway** (📅 **26 de noviembre de 2026**).
-- 🩺 **Random forest**: sistema de diagnóstico clínico con 34 variables, servido como app **Streamlit Cloud** (📅 **27 de noviembre de 2026**).
+- 🏠 **Regresión lineal**: estimador del precio de viviendas, expuesto como API REST y consumido por una web estática en **Railway**.
+- 🩺 **Random forest**: clasificador demostrativo de condiciones a partir de 34 variables sintéticas, servido como app **Streamlit Cloud**.
+- 👁️ **Visión por computador**: detector de rostros Haar Cascade, ejecutable desde un cuaderno de Python o en el navegador.
+- 💬 **Chatbot**: clasificador de intenciones con TF-IDF y regresión logística, utilizable por terminal, API y, opcionalmente, WhatsApp.
 
-> 🔄 **Última actualización del README:** 27 de noviembre de 2026.  
+> Los despliegues públicos documentados corresponden a regresión lineal y random forest. Visión por computador y chatbot se prueban localmente.
+
+> 🔄 **Última actualización del README:** 1 de diciembre de 2026.
 > 🐙 Repositorio: <https://github.com/22CarlosNarvaez/Machine-Learning> · rama `master`.
 
 ---
@@ -42,30 +46,35 @@ curl -s -o /dev/null -w 'docs     %{http_code}\n' https://backend-production-6fd
 7. [Capa 3 — API de inferencia](#7-capa-3--api-de-inferencia)
 8. [Capa 4 — Interfaz web del tasador](#8-capa-4--interfaz-web-del-tasador)
 9. [Capa 5 — Random forest y Streamlit](#9-capa-5--random-forest-y-streamlit)
-10. [Contenedores Docker](#10-contenedores-docker)
-11. [Puesta en marcha local](#11-puesta-en-marcha-local)
-12. [Validación y pruebas](#12-validación-y-pruebas)
-13. [Decisiones de diseño](#13-decisiones-de-diseño)
-14. [Limitaciones y próximos pasos](#14-limitaciones-y-próximos-pasos)
+10. [Modelo 3 — Visión por computador](#10-modelo-3--visión-por-computador)
+11. [Modelo 4 — Chatbot de intenciones](#11-modelo-4--chatbot-de-intenciones)
+12. [Contenedores Docker](#12-contenedores-docker)
+13. [Puesta en marcha local](#13-puesta-en-marcha-local)
+14. [Validación y pruebas](#14-validación-y-pruebas)
+15. [Decisiones de diseño](#15-decisiones-de-diseño)
+16. [Limitaciones y próximos pasos](#16-limitaciones-y-próximos-pasos)
+17. [Prueba rápida de los cuatro modelos](#17-prueba-rápida-de-los-cuatro-modelos)
 
 ---
 
 ## 1. Visión general
 
-El repositorio contiene **dos pipelines independientes** que comparten la filosofía de separar datos, modelo, servicio y presentación:
+El repositorio contiene **cuatro modelos/pipelines** con enfoques distintos:
 
 | Proyecto | Objetivo | Modelo | Servicio | Despliegue |
 |---|---|---|---|---|
 | 🏠 Regresión lineal | Tasar viviendas según superficie | `LinearRegression` (scikit-learn) | FastAPI + HTML/CSS/JS | 🚂 Railway (2 servicios) |
-| 🩺 Random forest | Predecir enfermedad a partir de 34 variables clínicas | `RandomForestClassifier` | Streamlit | ☁️ Streamlit Community Cloud |
+| 🩺 Random forest | Clasificar una condición a partir de 34 variables sintéticas | `RandomForestClassifier` | Streamlit | ☁️ Streamlit Community Cloud |
+| 👁️ Visión por computador | Detectar rostros en imágenes o video | Haar Cascade (OpenCV en notebook; implementación JS en navegador) | Cuaderno Jupyter o frontend estático | Local |
+| 💬 Chatbot | Clasificar la intención de mensajes y elegir una respuesta | TF-IDF + `LogisticRegression` (scikit-learn) | CLI + FastAPI; integración opcional con WhatsApp Cloud API | Local |
 
-Cada capa puede ejecutarse por separado. La API y el frontend de la regresión se empaquetan en **imágenes Docker distintas**; la app de random forest se despliega directamente desde GitHub sin contenedores propios.
+Cada proyecto se ejecuta por separado. La regresión tiene API y frontend en contenedores distintos; random forest usa Streamlit; visión por computador procesa en el navegador o en Jupyter; el chatbot se ejecuta en terminal o como API.
 
 ---
 
 ## 2. Arquitectura
 
-### 🗺️ Mapa global de ambos pipelines
+### 🗺️ Mapa global de los cuatro modelos
 
 ```mermaid
 flowchart TB
@@ -96,6 +105,20 @@ flowchart TB
         RFCSV --> ENT[2.Entrenar_modelo.py]
         ENT --> PKL[(modelo_random_forest_ampliado.pkl)]
         PKL --> ST[3.Predecir_enfermedad.py]
+    end
+
+    subgraph CV[👁️ computer_vision/ — navegador o Jupyter]
+        CASCADE[(Haar Cascade XML)] --> CVJS[haar.js + Web Worker]
+        CVJS --> CVUI[frontend: imagen o cámara]
+        CASCADE --> CVNB[main.ipynb + OpenCV]
+    end
+
+    subgraph BOT[💬 chatbot/ — CLI / FastAPI]
+        INTENTS[intents.json] --> TRAINBOT[scripts/train.py]
+        TRAINBOT --> BOTMODEL[(intent_model.joblib)]
+        BOTMODEL --> CHATCLI[scripts/chat_cli.py]
+        BOTMODEL --> BOTAPI[app/main.py: /chat y /webhook]
+        BOTAPI --> META[WhatsApp Cloud API opcional]
     end
 
     XLSX --> N1
@@ -171,6 +194,27 @@ Machine-Learning/
 │       │   └── dataset_medico_ampliado.csv     # 5000 filas · 35 columnas
 │       └── models/
 │           └── modelo_random_forest_ampliado.pkl  # 💾 RandomForestClassifier · 34 features
+│
+├── computer_vision/                            # 👁️ Proyecto 3 — detección facial Haar
+│   ├── main.ipynb                              # Experimento original con OpenCV
+│   ├── faces.webp                              # Imagen usada por el cuaderno
+│   ├── haarcascade_frontalface_default.xml     # Clasificador Haar
+│   └── frontend/                               # Aplicación estática, no requiere backend
+│       ├── index.html / styles.css / app.js    # Interfaz, imagen y cámara
+│       ├── haar.js / haar-worker.js            # Detector JS y procesamiento en worker
+│       ├── assets/                             # XML, imagen de ejemplo y cuaderno
+│       └── Dockerfile                          # Servidor estático opcional
+│
+└── chatbot/                                    # 💬 Proyecto 4 — clasificación de intenciones
+    ├── app/                                    # API, modelo, NLP, WhatsApp y config
+    ├── data/intents.json                       # Intenciones, ejemplos y respuestas
+    ├── models/intent_model.joblib              # Pipeline TF-IDF + regresión logística
+    ├── scripts/train.py                        # Entrenamiento y evaluación
+    ├── scripts/chat_cli.py                     # Conversación interactiva por terminal
+    ├── tests/test_model.py                     # Pruebas del modelo
+    ├── requirements.txt
+    ├── .env.example                            # Plantilla de configuración, sin secretos
+    └── README.md                               # Detalles de integración
 ```
 
 ---
@@ -355,17 +399,142 @@ plotly
 ### 🚀 Ejecución local
 
 ```bash
-cd "/home/carlos/Escritorio/Trimestre 3/Machine Learning"
-.venv/bin/streamlit run ml_models/random_forest/3.Predecir_enfermedad.py
+cd ml_models/random_forest
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python -m pip install -r requirements.txt
+streamlit run 3.Predecir_enfermedad.py
 # → http://localhost:8501
 ```
 
 > En servidores o SSH añade `--server.headless true`.  
 > 🔗 Producción: <https://random-forest-diagnostico.streamlit.app/>
 
+> ⚠️ Este es un ejercicio educativo entrenado con datos sintéticos, no una herramienta clínica. No debe usarse para diagnosticar ni decidir tratamientos.
+
 ---
 
-## 10. Contenedores Docker
+## 10. Modelo 3 — Computer Vision
+
+Detecta rostros frontales en imágenes o video mediante un clasificador **Haar Cascade** ya entrenado (`haarcascade_frontalface_default.xml`). No se entrena un modelo nuevo en este proyecto. Hay dos formas de probarlo:
+
+1. **Frontend web** — implementación JavaScript del detector; corre localmente en el navegador, sin API ni paquetes Python. Las imágenes y el video se procesan en el dispositivo.
+2. **Cuaderno Jupyter** — experimento original que usa OpenCV, `CascadeClassifier` y `detectMultiScale` con `faces.webp`.
+
+### 🧱 Arquitectura y carpetas
+
+```text
+ml_models/computer_vision/
+├── main.ipynb                              # Experimento Python/OpenCV
+├── faces.webp                              # Imagen que usa el notebook
+├── haarcascade_frontalface_default.xml     # Modelo Haar preentrenado
+└── frontend/
+    ├── index.html                          # UI de imagen y cámara
+    ├── styles.css                          # Estilos responsive
+    ├── app.js                              # Interacción, cámara y resultados
+    ├── haar.js                             # Carga del XML y detector en JavaScript
+    ├── haar-worker.js                      # Detección fuera del hilo principal
+    ├── assets/
+    │   ├── haarcascade_frontalface_default.xml
+    │   ├── ejemplo.webp                    # Imagen para una primera prueba
+    │   └── main.ipynb                      # Copia del cuaderno para consultarlo
+    └── Dockerfile                           # Servidor estático opcional
+```
+
+El frontend descarga el XML desde `assets/`, crea el detector y delega el cálculo al Web Worker para no bloquear la interfaz. Permite cargar una imagen, usar `ejemplo.webp` o activar la cámara; dibuja rectángulos sobre los rostros detectados. La cámara requiere `localhost` o HTTPS. El XML duplicado en `frontend/assets/` permite servir la aplicación de forma independiente.
+
+### ▶️ Probar el frontend (sin instalación de ML)
+
+Desde la raíz del repositorio:
+
+```bash
+cd ml_models/computer_vision/frontend
+python3 -m http.server 8001
+# Abrir http://localhost:8001
+```
+
+No abras `index.html` con `file://`: el navegador necesita HTTP para cargar el XML y el Web Worker. Pulsa **Usar imagen de ejemplo** para probar sin cámara, o carga una imagen propia.
+
+### ▶️ Probar el cuaderno Python/OpenCV
+
+```bash
+cd ml_models/computer_vision
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python -m pip install opencv-python matplotlib notebook
+jupyter notebook main.ipynb
+```
+
+Ejecuta las celdas en orden. El notebook busca `faces.webp` en la carpeta actual, por eso el comando se ejecuta desde `ml_models/computer_vision`.
+
+---
+
+## 11. Modelo 4 — Chatbot de intenciones
+
+Clasifica el texto de entrada y escoge una respuesta asociada a la intención. El pipeline combina TF-IDF de palabras (unigramas/bigramas) y caracteres (n-gramas 2–4) con `LogisticRegression`. La normalización de texto y los ejemplos están en `app/nlp.py` y `data/intents.json`. Si la confianza está bajo `CONFIDENCE_THRESHOLD` (por defecto `0.45`), responde con el fallback `no_entendido`.
+
+### 🧱 Arquitectura y carpetas
+
+```text
+ml_models/chatbot/
+├── app/
+│   ├── main.py           # FastAPI: /health, /chat y webhook de Meta
+│   ├── model.py          # Dataset de intents, pipeline, entrenamiento y predicción
+│   ├── nlp.py            # Normalización compartida entre entrenamiento e inferencia
+│   ├── whatsapp.py       # Validación de firma y envío/lectura de mensajes
+│   └── config.py         # Rutas del proyecto, umbral y variables de entorno
+├── data/intents.json     # Intenciones, ejemplos de entrenamiento y respuestas
+├── models/               # Artefacto joblib generado por el entrenamiento
+├── scripts/
+│   ├── train.py          # Entrena/evalúa y guarda intent_model.joblib
+│   └── chat_cli.py       # Prueba interactiva sin WhatsApp ni API
+├── tests/test_model.py   # Pruebas automatizadas
+├── requirements.txt
+├── .env.example          # Variables documentadas; no contiene credenciales
+└── README.md             # Pasos adicionales de configuración de WhatsApp
+```
+
+### ▶️ Entrenar y conversar desde la terminal (modo recomendado para empezar)
+
+Los comandos del módulo se ejecutan **desde su carpeta**; así funcionan los imports `app` y `scripts`:
+
+```bash
+cd ml_models/chatbot
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python -m pip install -r requirements.txt
+python -m scripts.train          # evalúa y genera models/intent_model.joblib
+python -m scripts.chat_cli       # conversa; escribe "salir" para terminar
+```
+
+El paso de entrenamiento debe completarse antes de iniciar el CLI. Para volver a entrenar después de editar `data/intents.json`, repite `python -m scripts.train`. Las métricas se imprimen en terminal; con pocos ejemplos por intención son orientativas, así que agrega frases variadas y representativas antes de evaluar el desempeño.
+
+### ▶️ Probar la API local
+
+Con el entorno virtual activado y el modelo ya entrenado, ejecuta desde `ml_models/chatbot`:
+
+```bash
+uvicorn app.main:app --reload --port 8000
+```
+
+En otra terminal, desde cualquier directorio:
+
+```bash
+curl http://127.0.0.1:8000/health
+curl -X POST http://127.0.0.1:8000/chat \
+  -H 'Content-Type: application/json' \
+  -d '{"message":"¿A qué hora abren?"}'
+```
+
+`/chat` devuelve la intención, la confianza y la respuesta. También está disponible la documentación interactiva en <http://127.0.0.1:8000/docs>. Pruebas unitarias: ejecuta `pytest` desde `ml_models/chatbot`.
+
+### 📲 WhatsApp (opcional)
+
+`/webhook` conecta la API con Meta Cloud API; requiere credenciales y una URL HTTPS accesible desde Meta. Copia `.env.example` a `.env` y configura allí los valores de Meta antes de levantar el servidor. No subas `.env` ni compartas sus tokens. Sigue la guía específica de [ml_models/chatbot/README.md](./ml_models/chatbot/README.md) para crear el webhook, verificarlo y enviar mensajes de prueba. La conversación por terminal y el endpoint `/chat` no requieren WhatsApp.
+
+---
+
+## 12. Contenedores Docker
 
 | Servicio | Ruta | Base | Puerto por defecto | Comando |
 |---|---|---|---:|---|
@@ -389,7 +558,7 @@ flowchart LR
 
 ---
 
-## 11. Puesta en marcha local
+## 13. Puesta en marcha local
 
 ### 🏠 A — Regresión lineal sin Docker
 
@@ -405,10 +574,10 @@ uvicorn main:app --host 0.0.0.0 --port 8001
 ```bash
 # Frontend (otra terminal)
 cd ml_models/linear_regression/frontend
-python -m http.server 8001 --bind 0.0.0.0
+python -m http.server 8002 --bind 0.0.0.0
 ```
 
-Abre <http://localhost:8001> y apunta la API a `http://localhost:8000`.
+Abre <http://localhost:8002> y configura la URL base de la API como `http://localhost:8001`.
 
 ### 🐳 B — Regresión lineal con Docker
 
@@ -426,15 +595,17 @@ docker run --rm -p 8003:8002 -e PORT=8002 tasador-backend
 ### 🩺 C — Random forest
 
 ```bash
-cd "/home/carlos/Escritorio/Trimestre 3/Machine Learning"
-.venv/bin/pip install -r ml_models/random_forest/requirements.txt
-.venv/bin/python ml_models/random_forest/2.Entrenar_modelo.py   # opcional: ya existe el PKL
-.venv/bin/streamlit run ml_models/random_forest/3.Predecir_enfermedad.py
+cd ml_models/random_forest
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python -m pip install -r requirements.txt
+python 2.Entrenar_modelo.py      # opcional: regenera models/modelo_random_forest_ampliado.pkl
+streamlit run 3.Predecir_enfermedad.py
 ```
 
 ---
 
-## 12. Validación y pruebas
+## 14. Validación y pruebas
 
 ### ✅ Regresión lineal
 
@@ -470,7 +641,7 @@ curl -o /dev/null -w '%{http_code}' -X POST http://localhost:8001/calcular-preci
 
 ---
 
-## 13. Decisiones de diseño
+## 15. Decisiones de diseño
 
 1. 💾 **Artefactos versionados.** `linear_model.joblib` y `modelo_random_forest_ampliado.pkl` viajan en el repo: arranque determinista, sin entrenamiento en producción.
 2. 🧩 **Separación de capas.** Ingesta, entrenamiento, API y UI evolucionan de forma independiente.
@@ -484,10 +655,10 @@ curl -o /dev/null -w '%{http_code}' -X POST http://localhost:8001/calcular-preci
 
 ---
 
-## 14. Limitaciones y próximos pasos
+## 16. Limitaciones y próximos pasos
 
 - 📉 El conjunto de entrenamiento de la regresión está embebido en `train.py`, no derivado de `data_load/`.
-- 🧪 No hay suite `pytest`; la validación es manual con `curl` y comprobaciones directas.
+- 🧪 El chatbot sí incluye pruebas `pytest`; para regresión lineal, random forest y la interfaz de visión la validación se realiza con los comandos y comprobaciones de este README.
 - 🎚️ El frontend limita la entrada a ocho valores predefinidos.
 - ⚠️ Los cuadernos usan SMOTE sobre una variable categórica con fines didácticos.
 - 🔜 Mejoras posibles: pipeline reproducible, CI con métricas, split train/test, MLflow y `docker compose`.
@@ -495,12 +666,23 @@ curl -o /dev/null -w '%{http_code}' -X POST http://localhost:8001/calcular-preci
 
 ---
 
+## 17. Prueba rápida de los cuatro modelos
+
+| Proyecto | Comando o acción |
+|---|---|
+| Regresión lineal | Sigue [la puesta en marcha de la API](#13-puesta-en-marcha-local), luego envía un `POST /calcular-precio` como en [Validación y pruebas](#14-validación-y-pruebas). |
+| Random forest | Desde `ml_models/random_forest`, instala `requirements.txt` en un entorno virtual y ejecuta `streamlit run 3.Predecir_enfermedad.py`. |
+| Visión por computador | Sirve `ml_models/computer_vision/frontend/` con `python3 -m http.server 8001` desde esa carpeta y pulsa **Usar imagen de ejemplo**. |
+| Chatbot | Desde `ml_models/chatbot`, ejecuta `python -m scripts.train` y después `python -m scripts.chat_cli`. |
+
 ## 📝 Resumen
 
-Este repositorio cubre dos recorridos completos:
+Este repositorio reúne cuatro modelos de ML y sus formas de prueba:
 
-- 🏠 **Ingesta → regresión lineal → API FastAPI → web → Docker → Railway** (📅 26 nov 2026).
-- 🩺 **Generación de dataset → random forest → app Streamlit → Streamlit Cloud** (📅 27 nov 2026).
+- 🏠 **Regresión lineal → API FastAPI → web → Docker → Railway**.
+- 🩺 **Dataset sintético → random forest → app Streamlit → Streamlit Cloud**.
+- 👁️ **Clasificador Haar → notebook OpenCV o frontend JavaScript local**.
+- 💬 **Intenciones → TF-IDF + regresión logística → CLI/API → WhatsApp opcional**.
 
 Cada capa está documentada, es ejecutable por separado y conserva una configuración compatible con desarrollo local y despliegue administrado.
 

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Detector de rostros en imágenes y cámara en vivo con el clasificador Haar Cascade, ejecutado 100% en el navegador."
+    />
+    <title>Detector de rostros · Visión artificial</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true"></div>
+
+    <main class="card">
+      <!-- ============ CABECERA ============ -->
+      <header class="card__header">
+        <div class="brand">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" />
+              <rect x="8" y="8" width="8" height="8" rx="1.5" />
+              <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+          <div class="brand__text">
+            <h1>DETECTOR DE ROSTROS</h1>
+            <p class="card__subtitle">Visión artificial · Haar Cascade · desde main.ipynb</p>
+          </div>
+        </div>
+
+        <div class="header__actions">
+          <div class="header__status" title="Estado del motor de detección">
+            <span class="status-dot is-checking" id="status-dot" aria-hidden="true"></span>
+            <span class="status-text" id="model-status">Cargando modelo…</span>
+          </div>
+          <button class="icon-button" id="fullscreen" type="button" title="Pantalla completa" aria-label="Pantalla completa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ============ CUERPO ============ -->
+      <section class="card__body">
+        <!-- ---------- ÁREA DE TRABAJO ---------- -->
+        <div class="workspace">
+          <div class="workspace__head">
+            <div>
+              <p class="eyebrow">Vista previa</p>
+              <h2 id="workspace-title">Analiza una imagen</h2>
+            </div>
+            <span class="workspace__chip">Procesamiento local</span>
+          </div>
+
+          <section id="panel-imagen" role="tabpanel" aria-labelledby="tab-imagen">
+            <label class="dropzone" id="dropzone" for="file-input" tabindex="0" role="button">
+              <input
+                id="file-input"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/bmp"
+                hidden
+              />
+              <span class="dropzone__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" />
+                  <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+                </svg>
+              </span>
+              <span class="dropzone__title">Arrastra una imagen o haz clic para elegirla</span>
+              <span class="dropzone__hint">JPG, PNG, WebP o BMP · máximo 12 MB</span>
+            </label>
+
+            <p class="dropzone__example" id="example-row">
+              ¿No tienes una foto?
+              <button class="link-button" id="use-example" type="button">
+                Usar imagen de ejemplo
+              </button>
+            </p>
+
+            <div class="stage" id="stage-imagen" hidden>
+              <canvas id="canvas-imagen" aria-label="Imagen analizada con rostros marcados"></canvas>
+              <div class="stage__loading" id="loading-imagen" hidden>
+                <span class="spinner spinner--dark" aria-hidden="true"></span>
+                <span>Detectando rostros…</span>
+              </div>
+              <span class="stage__badge" id="badge-imagen" hidden></span>
+            </div>
+
+            <div class="actions" id="acciones-imagen" hidden>
+              <button class="button" id="analizar" type="button">Analizar de nuevo</button>
+              <button class="button button--ghost" id="descargar" type="button">
+                Descargar PNG
+              </button>
+              <button class="button button--ghost" id="quitar" type="button">Quitar imagen</button>
+            </div>
+          </section>
+
+          <section id="panel-camara" role="tabpanel" aria-labelledby="tab-camara" hidden>
+            <div class="stage stage--camera" id="stage-camara">
+              <video id="video" playsinline muted autoplay hidden></video>
+              <canvas id="canvas-camara" aria-label="Video de la cámara con rostros marcados" hidden></canvas>
+              <div class="stage__placeholder" id="camara-placeholder">
+                <span class="stage__placeholder-icon" aria-hidden="true">🎥</span>
+                <p>Activa la cámara para detectar rostros en tiempo real.</p>
+              </div>
+              <div class="stage__loading" id="loading-camara" hidden>
+                <span class="spinner spinner--dark" aria-hidden="true"></span>
+                <span>Conectando…</span>
+              </div>
+              <span class="stage__badge" id="badge-camara" hidden></span>
+            </div>
+
+            <div class="actions">
+              <button class="button" id="btn-camara" type="button">
+                <span id="btn-camara-label">Iniciar cámara</span>
+              </button>
+            </div>
+
+            <p class="hint">
+              La detección se ejecuta en tu navegador. El video nunca se envía a un servidor.
+            </p>
+          </section>
+        </div>
+
+        <!-- ---------- BARRA LATERAL ---------- -->
+        <aside class="sidebar">
+          <div class="tabs" role="tablist" aria-label="Modo de análisis">
+            <button
+              class="tab is-active"
+              id="tab-imagen"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-imagen"
+              data-mode="imagen"
+            >
+              <span class="tab__icon" aria-hidden="true">🖼️</span>
+              Imagen
+            </button>
+            <button
+              class="tab"
+              id="tab-camara"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-camara"
+              data-mode="camara"
+            >
+              <span class="tab__icon" aria-hidden="true">🎥</span>
+              Cámara en vivo
+            </button>
+          </div>
+
+          <div class="separator" aria-hidden="true"></div>
+
+          <details class="settings-panel" id="params-panel">
+            <summary>
+              <span>Parámetros del modelo</span>
+              <span class="settings-panel__values" id="params-summary">1.10 · 5 · 40 px</span>
+            </summary>
+
+            <div class="param">
+              <div class="param__head">
+                <label for="scale-factor">Escala (scaleFactor)</label>
+                <output id="scale-factor-value">1.10</output>
+              </div>
+              <input
+                id="scale-factor"
+                type="range"
+                min="1.05"
+                max="1.5"
+                step="0.05"
+                value="1.1"
+              />
+              <p class="hint">Más alto = más rápido, pero puede omitir rostros pequeños.</p>
+            </div>
+
+            <div class="param">
+              <div class="param__head">
+                <label for="min-neighbors">Vecinos mínimos (minNeighbors)</label>
+                <output id="min-neighbors-value">5</output>
+              </div>
+              <input id="min-neighbors" type="range" min="1" max="12" step="1" value="5" />
+              <p class="hint">Más alto = menos falsos positivos, más exigente.</p>
+            </div>
+
+            <div class="param">
+              <div class="param__head">
+                <label for="min-size">Tamaño mínimo (minSize)</label>
+                <output id="min-size-value">40 px</output>
+              </div>
+              <input id="min-size" type="range" min="20" max="200" step="10" value="40" />
+              <p class="hint">Ignora rostros más pequeños que este valor.</p>
+            </div>
+          </details>
+
+          <section class="result" id="result" aria-labelledby="result-title" hidden>
+            <div class="result__top">
+              <div>
+                <p class="result__label" id="result-title">Rostros detectados</p>
+                <p class="result__value" id="result-count">0</p>
+              </div>
+              <span class="result__pill" id="result-status">Local</span>
+            </div>
+
+            <dl class="metrics">
+              <div class="metric">
+                <dt>Tiempo de inferencia</dt>
+                <dd id="result-time">—</dd>
+              </div>
+              <div class="metric">
+                <dt>Resolución</dt>
+                <dd id="result-size">—</dd>
+              </div>
+              <div class="metric">
+                <dt>Parámetros</dt>
+                <dd id="result-params">—</dd>
+              </div>
+            </dl>
+          </section>
+
+          <p class="placeholder" id="placeholder">
+            Sube una imagen o activa la cámara para comenzar la detección.
+          </p>
+
+          <p class="alert" id="alert" role="alert" hidden></p>
+        </aside>
+      </section>
+
+      <!-- ============ PIE ============ -->
+      <footer class="card__footer">
+        <div class="identity">
+          <p class="identity__name">Carlos Arturo Narvaez</p>
+          <p class="identity__meta">Ficha 3494620 · Tecnología Análisis y Desarrollo de Software</p>
+        </div>
+        <a
+          class="footer__badge"
+          href="assets/main.ipynb"
+          download="main.ipynb"
+          title="Descargar el cuaderno original"
+          >main.ipynb ↓</a
+        >
+      </footer>
+    </main>
+
+    <script src="haar.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
