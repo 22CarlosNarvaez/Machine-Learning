@@ -1,8 +1,12 @@
+import random
+
 import pytest
 
 from app import config
 from app.model import Chatbot, train
 from app.nlp import normalize
+from app.responses import ResponseComposer
+from app.session import extract_name
 
 
 @pytest.fixture(scope="module")
@@ -25,9 +29,26 @@ def test_normalize():
         ("donde queda el local", "ubicacion"),
         ("quiero hablar con un asesor", "asesor"),
         ("muchas gracias", "agradecimiento"),
+        ("me llamo carlos", "nombre"),
     ],
 )
 def test_intents(bot, text, expected):
+    assert bot.predict(text).intent == expected
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("ola, nesecito savr el orario", "horarios"),
+        ("kuanto bale el serbicio", "precios"),
+        ("nesesito un asesor", "asesor"),
+        ("donde estan uvicados", "ubicacion"),
+        ("kiero aser una devolusion", "garantia"),
+        ("me manda la fatura", "factura"),
+        ("no funsiona la app", "soporte"),
+    ],
+)
+def test_typos(bot, text, expected):
     assert bot.predict(text).intent == expected
 
 

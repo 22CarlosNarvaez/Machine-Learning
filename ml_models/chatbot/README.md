@@ -1,24 +1,42 @@
 # WhatsApp ML Bot
 
-Chatbot para WhatsApp que usa un **modelo de machine learning** (TF-IDF + Regresión Logística, con scikit-learn) para clasificar la intención de cada mensaje y responder.
+Chatbot que usa un **modelo de machine learning** (TF-IDF + Regresión Logística, con scikit-learn) para clasificar la intención de cada mensaje y responder.
 
 ```
-Usuario → WhatsApp → Meta Cloud API → /webhook (FastAPI) → Modelo ML → respuesta → WhatsApp
+Usuario → Web de chat / WhatsApp / CLI
+        → FastAPI (/chat o /webhook)
+        → Modelo ML (intención + confianza)
+        → Respuesta
 ```
+
+## Demo desplegada
+
+| Recurso | URL |
+|---|---|
+| 💬 Interfaz web de chat | <https://machine-learning-production-ca2acba2.up.railway.app/> |
+| 📚 Swagger / docs | <https://machine-learning-production-ca2acba2.up.railway.app/docs> |
+| ❤️ Healthcheck | <https://machine-learning-production-ca2acba2.up.railway.app/health> |
+| 🧠 Info del modelo | <https://machine-learning-production-ca2acba2.up.railway.app/info> |
+| 📲 Webhook de WhatsApp | <https://machine-learning-production-ca2acba2.up.railway.app/webhook> |
+
+El servicio corre en **Railway** dentro de un único contenedor Docker que sirve la web, la API y el webhook. El modelo se entrena durante el build de la imagen.
 
 ## Estructura
 
 ```
 app/
-  main.py        API FastAPI (/health, /chat, /webhook)
+  main.py        API FastAPI (/, /health, /info, /chat y /webhook)
   model.py       entrenamiento y predicción del modelo
   nlp.py         normalización de texto
   whatsapp.py    envío de mensajes y validación de firma
   config.py      variables de entorno
+  static/        interfaz web de chat (index.html, styles.css, app.js)
 data/intents.json   intenciones, ejemplos de entrenamiento y respuestas  <- AQUÍ editas el bot
 scripts/train.py    entrena y guarda el modelo
 scripts/chat_cli.py chatear por terminal
-tests/              pruebas del modelo
+tests/              pruebas del modelo y de la API
+Dockerfile          imagen para Railway (entrena durante el build)
+railway.json        builder, healthcheck y política de reinicio
 ```
 
 ## Etapa 0 · Instalación
@@ -26,13 +44,11 @@ tests/              pruebas del modelo
 Requiere Python 3.10 o superior.
 
 ```bash
-unzip whatsapp-ml-bot.zip && cd whatsapp-ml-bot
+cd ml_models/chatbot
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env             # Windows: copy .env.example .env
-git init
-git add . && git commit -m "chore: initial project scaffold"
 ```
 
 ## Etapa 1 · El modelo funcionando (sin WhatsApp)
@@ -40,21 +56,25 @@ git add . && git commit -m "chore: initial project scaffold"
 ```bash
 python -m scripts.train      # entrena, muestra métricas y guarda models/intent_model.joblib
 python -m scripts.chat_cli   # habla con el bot en la terminal
-pytest                       # pruebas
+pytest                       # 23 pruebas: modelo, errores ortográficos, NLP y API
 ```
 
 Debes ver la intención y la confianza de cada respuesta. Si la confianza es menor a `CONFIDENCE_THRESHOLD` (0.45), el bot responde con un mensaje de "no entendí".
 
-> Las métricas iniciales son modestas (~60 % en el conjunto de prueba) porque solo hay ~10 ejemplos por intención. Es normal: la calidad sube agregando ejemplos reales a `data/intents.json` (Etapa 5).
+> El dataset incluye **18 intenciones**, **~680 ejemplos** en lenguaje natural y **94 respuestas** alternativas. La exactitud ronda el **82 %** en el conjunto de prueba. Además, el bot tolera errores de ortografía, abreviaturas y mensajes informales mediante n-gramas de caracteres, un mapa de errores frecuentes y corrección por similitud.
 
-## Etapa 2 · API local
+## Etapa 2 · API y web local
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-- Documentación interactiva: http://127.0.0.1:8000/docs
+- Interfaz web de chat: <http://127.0.0.1:8000/>
+- Documentación interactiva: <http://127.0.0.1:8000/docs>
+- Info del modelo: <http://127.0.0.1:8000/info>
 - Prueba: `curl -X POST http://127.0.0.1:8000/chat -H "Content-Type: application/json" -d '{"message":"a que hora abren"}'`
+
+La interfaz es un centro de ayuda a pantalla completa con la identidad visual de **ANDINA**: logo corporativo, navegación lateral, panel de horarios y contacto, tarjetas de temas, preguntas sugeridas, indicador de escritura, intención detectada y porcentaje de confianza.
 
 ## Etapa 3 · Conectar WhatsApp (Meta Cloud API)
 
@@ -69,15 +89,39 @@ uvicorn app.main:app --reload
 
 Nota: puedes responder libremente durante las 24 h siguientes al último mensaje del usuario; fuera de esa ventana WhatsApp exige plantillas aprobadas.
 
-## Etapa 4 · Despliegue online (ejemplo con Render)
+## Etapa 4 · Despliegue online en Railway
 
-1. Sube el proyecto a GitHub (el `.env` y el modelo `.joblib` están ignorados a propósito).
-2. En Render crea un **Web Service** desde tu repo:
-   - Build command: `pip install -r requirements.txt && python -m scripts.train`
-   - Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-3. Agrega las variables de entorno del `.env` en el panel de Render.
-4. Cambia la Callback URL del webhook en Meta por la URL pública de Render.
-5. Producción: genera un **token permanente** (usuario del sistema en Meta Business) y agrega `WHATSAPP_APP_SECRET` para que se valide la firma de cada mensaje.
+El chatbot ya está desplegado en <https://machine-learning-production-ca2acba2.up.railway.app/>.
+
+| Parámetro | Valor |
+|---|---|
+| Proyecto | `believable-consideration` |
+| Servicio | `Machine-Learning` |
+| Directorio | `ml_models/chatbot/` |
+| Puerto | `8000` / `${PORT}` |
+| Healthcheck | `GET /health` |
+| Build | `Dockerfile` (ejecuta `python -m scripts.train`) |
+
+Para volver a desplegar desde la CLI:
+
+```bash
+npm i -g @railway/cli        # o instala el binario de Railway
+railway login
+cd ml_models/chatbot
+railway link                 # elige proyecto, entorno y servicio
+railway up -d
+railway domain               # genera/consulta el dominio público
+```
+
+Variables recomendadas en Railway para WhatsApp: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN` y `WHATSAPP_APP_SECRET`. No subas `.env` ni compartas tokens.
+
+Con el dominio público, la Callback URL del webhook en Meta queda así:
+
+```text
+https://machine-learning-production-ca2acba2.up.railway.app/webhook
+```
+
+> La web y `/chat` funcionan sin credenciales de WhatsApp. Para enviar respuestas reales por WhatsApp sí se necesitan las variables de Meta.
 
 ## Etapa 5 · Mejorar el modelo
 

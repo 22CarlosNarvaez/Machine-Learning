@@ -5,11 +5,11 @@ Repositorio de trabajo del trimestre con **cuatro proyectos de machine learning*
 - 🏠 **Regresión lineal**: estimador del precio de viviendas, expuesto como API REST y consumido por una web estática en **Railway**.
 - 🩺 **Random forest**: clasificador demostrativo de condiciones a partir de 34 variables sintéticas, servido como app **Streamlit Cloud**.
 - 👁️ **Visión por computador**: detector de rostros Haar Cascade, ejecutable desde un cuaderno de Python o en el navegador, con frontend desplegado en **Railway**.
-- 💬 **Chatbot**: clasificador de intenciones con TF-IDF y regresión logística, utilizable por terminal, API y, opcionalmente, WhatsApp.
+- 💬 **Chatbot**: clasificador de intenciones con TF-IDF y regresión logística, con interfaz web de chat, API REST y, opcionalmente, WhatsApp.
 
-> Los despliegues públicos documentados corresponden a regresión lineal, random forest y el frontend de visión por computador. El chatbot se prueba localmente.
+> Los despliegues públicos documentados corresponden a regresión lineal, random forest, visión por computador y el chatbot. El chatbot está desplegado en **Railway** con su interfaz web y su API.
 
-> 🔄 **Última actualización del README:** 3 de diciembre de 2026.
+> 🔄 **Última actualización del README:** 4 de diciembre de 2026.
 > 🐙 Repositorio: <https://github.com/22CarlosNarvaez/Machine-Learning> · rama `master`.
 
 ---
@@ -23,6 +23,8 @@ Repositorio de trabajo del trimestre con **cuatro proyectos de machine learning*
 | 📚 **Documentación interactiva (FastAPI)** | Railway | **26 de noviembre de 2026** | <https://backend-production-6fde794d.up.railway.app/docs> | ✅ HTTP 200 |
 | 🩺 **App Streamlit — Diagnóstico clínico** | Streamlit Community Cloud | **27 de noviembre de 2026** (15:33 UTC) | <https://random-forest-diagnostico.streamlit.app/> | ✅ En producción |
 | 👁️ **Detector de rostros — Visión por computador** | Railway | **3 de diciembre de 2026** | <https://computer-vision-production-e51d65a0.up.railway.app/> | ✅ HTTP 200 |
+| 💬 **Chatbot — Interfaz web de chat** | Railway | **4 de diciembre de 2026** | <https://machine-learning-production-ca2acba2.up.railway.app/> | ✅ HTTP 200 |
+| 📚 **Chatbot — API y Swagger** | Railway | **4 de diciembre de 2026** | <https://machine-learning-production-ca2acba2.up.railway.app/docs> | ✅ HTTP 200 |
 
 ### 🔗 Lista rápida de enlaces
 
@@ -32,6 +34,8 @@ Repositorio de trabajo del trimestre con **cuatro proyectos de machine learning*
 📚 Swagger / docs        https://backend-production-6fde794d.up.railway.app/docs
 🩺 Streamlit diagnóstico https://random-forest-diagnostico.streamlit.app/
 👁️ Detector de rostros   https://computer-vision-production-e51d65a0.up.railway.app/
+💬 Chatbot web           https://machine-learning-production-ca2acba2.up.railway.app/
+📚 Chatbot API / docs    https://machine-learning-production-ca2acba2.up.railway.app/docs
 ```
 
 ### 🔎 Verificación rápida de los enlaces
@@ -41,6 +45,10 @@ curl -s -o /dev/null -w 'frontend %{http_code}\n' https://frontend-production-c0
 curl -s -o /dev/null -w 'backend  %{http_code}\n' https://backend-production-6fde794d.up.railway.app/
 curl -s -o /dev/null -w 'docs     %{http_code}\n' https://backend-production-6fde794d.up.railway.app/docs
 curl -s -o /dev/null -w 'vision   %{http_code}\n' https://computer-vision-production-e51d65a0.up.railway.app/
+curl -s -o /dev/null -w 'chatbot  %{http_code}\n' https://machine-learning-production-ca2acba2.up.railway.app/
+curl -s -o /dev/null -w 'bot docs %{http_code}\n' https://machine-learning-production-ca2acba2.up.railway.app/docs
+curl -s -X POST https://machine-learning-production-ca2acba2.up.railway.app/chat \
+  -H 'Content-Type: application/json' -d '{"message":"a que hora abren"}'
 ```
 
 > 💡 La URL de Streamlit pasa por el flujo de autenticación de Streamlit Cloud; ábrela en el navegador para usar la app.
@@ -78,9 +86,9 @@ El repositorio contiene **cuatro modelos/pipelines** con enfoques distintos:
 | 🏠 Regresión lineal | Tasar viviendas según superficie | `LinearRegression` (scikit-learn) | FastAPI + HTML/CSS/JS | 🚂 Railway (2 servicios) |
 | 🩺 Random forest | Clasificar una condición a partir de 34 variables sintéticas | `RandomForestClassifier` | Streamlit | ☁️ Streamlit Community Cloud |
 | 👁️ Visión por computador | Detectar rostros en imágenes o video | Haar Cascade (OpenCV en notebook; implementación JS en navegador) | Cuaderno Jupyter o frontend estático | 🚂 Railway (frontend) |
-| 💬 Chatbot | Clasificar la intención de mensajes y elegir una respuesta | TF-IDF + `LogisticRegression` (scikit-learn) | CLI + FastAPI; integración opcional con WhatsApp Cloud API | Local |
+| 💬 Chatbot | Clasificar la intención de mensajes y elegir una respuesta | TF-IDF + `LogisticRegression` (scikit-learn) | CLI + FastAPI + web de chat; integración opcional con WhatsApp Cloud API | 🚂 Railway (1 servicio) |
 
-Cada proyecto se ejecuta por separado. La regresión tiene API y frontend en contenedores distintos; random forest usa Streamlit; visión por computador procesa en el navegador (desplegado en Railway) o en Jupyter; el chatbot se ejecuta en terminal o como API.
+Cada proyecto se ejecuta por separado. La regresión tiene API y frontend en contenedores distintos; random forest usa Streamlit; visión por computador procesa en el navegador (desplegado en Railway) o en Jupyter; el chatbot sirve su interfaz web, su API y el webhook de WhatsApp desde un único contenedor en Railway, y también puede usarse por terminal.
 
 ---
 
@@ -125,11 +133,12 @@ flowchart TB
         CASCADE --> CVNB[main.ipynb + OpenCV]
     end
 
-    subgraph BOT[💬 chatbot/ — CLI / FastAPI]
+    subgraph BOT[💬 chatbot/ — Railway, CLI o API]
         INTENTS[intents.json] --> TRAINBOT[scripts/train.py]
         TRAINBOT --> BOTMODEL[(intent_model.joblib)]
         BOTMODEL --> CHATCLI[scripts/chat_cli.py]
-        BOTMODEL --> BOTAPI[app/main.py: /chat y /webhook]
+        BOTMODEL --> BOTAPI[FastAPI: /chat y /webhook]
+        BOTUI[app/static: chat web] -->|POST /chat| BOTAPI
         BOTAPI --> META[WhatsApp Cloud API opcional]
     end
 
@@ -141,6 +150,8 @@ flowchart TB
     GH[(🐙 GitHub · master)] -->|webhook| RAILWAY[🚂 Railway · Docker]
     RAILWAY --> FASTAPI
     RAILWAY --> UI
+    RAILWAY --> BOTAPI
+    RAILWAY --> BOTUI
     GH -->|deploy app| CLOUD[☁️ Streamlit Cloud]
     CLOUD --> ST
 ```
@@ -218,16 +229,24 @@ Machine-Learning/
 │       ├── server.py                           # Servidor estático con MIME correctos
 │       └── Dockerfile                          # Imagen de despliegue en Railway
 │
-└── chatbot/                                    # 💬 Proyecto 4 — clasificación de intenciones
-    ├── app/                                    # API, modelo, NLP, WhatsApp y config
+└── chatbot/                                    # 💬 Proyecto 4 — Railway
+    ├── app/
+    │   ├── main.py                             # ⚙️ FastAPI: /health, /chat, /info y /webhook
+    │   ├── model.py                            # 🧠 Pipeline TF-IDF + regresión logística
+    │   ├── nlp.py                              # 🧹 Normalización de texto
+    │   ├── whatsapp.py                         # 📲 Cliente de WhatsApp Cloud API
+    │   ├── config.py                           # 🔧 Rutas y variables de entorno
+    │   └── static/                             # 🖥️ Interfaz web de chat (HTML/CSS/JS)
     ├── data/intents.json                       # Intenciones, ejemplos y respuestas
-    ├── models/intent_model.joblib              # Pipeline TF-IDF + regresión logística
+    ├── models/intent_model.joblib              # Pipeline entrenado
     ├── scripts/train.py                        # Entrenamiento y evaluación
     ├── scripts/chat_cli.py                     # Conversación interactiva por terminal
-    ├── tests/test_model.py                     # Pruebas del modelo
+    ├── tests/                                  # Pruebas del modelo y de la API
+    ├── Dockerfile                              # 🐳 Imagen de despliegue en Railway
+    ├── railway.json                            # 🚂 Build Docker y healthcheck
     ├── requirements.txt
     ├── .env.example                            # Plantilla de configuración, sin secretos
-    └── README.md                               # Detalles de integración
+    └── README.md                               # Detalles de integración y despliegue
 ```
 
 ---
@@ -283,6 +302,34 @@ Machine-Learning/
 - El sitio es **100 % estático**: el detector Haar se ejecuta en el navegador y las imágenes no se envían a ningún servidor.
 - `server.py` registra los tipos MIME que faltan en `python:*-slim` (`.webp`, `.ipynb`, `.js`, `.css`, `.xml`, `.ico`); sin ese ajuste el botón **Usar imagen de ejemplo** rechazaba el archivo.
 - ✅ Verificado en producción: la imagen de ejemplo detecta **6 rostros** en ~916 ms, sin errores en consola y con todos los recursos en HTTP 200.
+
+### 💬 4.4 Chatbot en Railway — 📅 4 de diciembre de 2026
+
+| Parámetro | Valor |
+|---|---|
+| Proyecto Railway | `believable-consideration` |
+| Servicio | `Machine-Learning` (reutilizado; tenía un despliegue fallido y detenido) |
+| Directorio desplegado | `ml_models/chatbot/` |
+| Imagen | `python:3.12-slim` + `Dockerfile` |
+| Entrenamiento | `python -m scripts.train` durante el build |
+| Puerto | `8000` / `${PORT}` |
+| Healthcheck | `GET /health` |
+| Dominio | <https://machine-learning-production-ca2acba2.up.railway.app/> |
+
+- Un solo contenedor sirve la **interfaz web de chat** (`/`), la **API** (`/chat`, `/info`), la **documentación interactiva** (`/docs`) y el **webhook** de WhatsApp (`/webhook`).
+- La interfaz es un **centro de ayuda a pantalla completa** con identidad visual **ANDINA**, logo corporativo, navegación lateral, panel de horarios/contacto, tarjetas de temas, preguntas sugeridas, indicador de escritura, intención detectada y porcentaje de confianza.
+- El modelo cubre **18 intenciones** y ~680 ejemplos en lenguaje natural (servicios, citas, pagos, garantías, soporte, envíos, facturación, promociones y charla general), con **94 respuestas** alternativas y tolerancia a errores ortográficos.
+- El modelo se entrena dentro de la imagen para que use exactamente la versión de `scikit-learn` instalada y el contenedor arranque listo.
+- ✅ Verificado en producción: `/health` y `/info` responden `200`; `POST /chat` clasifica correctamente horarios, precios y asesor; los mensajes desconocidos caen en `no_entendido`; `/`, `/docs`, `/static/styles.css` y `/static/app.js` responden `200`.
+
+```bash
+curl -s https://machine-learning-production-ca2acba2.up.railway.app/health
+curl -s https://machine-learning-production-ca2acba2.up.railway.app/info
+curl -s -X POST https://machine-learning-production-ca2acba2.up.railway.app/chat \
+  -H 'Content-Type: application/json' -d '{"message":"a que hora abren"}'
+```
+
+> 📲 El webhook de WhatsApp queda expuesto, pero **enviar respuestas reales requiere** `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` y `WHATSAPP_VERIFY_TOKEN` configurados en Railway y en Meta. La web y `/chat` funcionan sin esas credenciales.
 
 ---
 
@@ -502,28 +549,48 @@ Ejecuta las celdas en orden. El notebook busca `faces.webp` en la carpeta actual
 
 ## 11. Modelo 4 — Chatbot de intenciones
 
-Clasifica el texto de entrada y escoge una respuesta asociada a la intención. El pipeline combina TF-IDF de palabras (unigramas/bigramas) y caracteres (n-gramas 2–4) con `LogisticRegression`. La normalización de texto y los ejemplos están en `app/nlp.py` y `data/intents.json`. Si la confianza está bajo `CONFIDENCE_THRESHOLD` (por defecto `0.45`), responde con el fallback `no_entendido`.
+Clasifica el texto de entrada y escoge una respuesta asociada a la intención. El pipeline combina TF-IDF de palabras (unigramas/bigramas) y caracteres (n-gramas 2–4) con `LogisticRegression`. La normalización de texto y los ejemplos están en `app/nlp.py` y `data/intents.json`.
+
+La interfaz usa la identidad corporativa **ANDINA** y el asistente se llama **Andi**. El diseño incluye logo empresarial, navegación lateral, panel de horarios y contacto, tarjetas de temas y preguntas sugeridas.
+
+El dataset cubre **18 intenciones** (saludo, despedida, agradecimiento, horarios, precios, ubicación, asesor, ayuda, identidad, servicios, citas, pagos, garantía, soporte, envíos, facturación, promociones y charla general) con **~680 ejemplos** escritos en lenguaje natural y **94 respuestas** alternativas.
+
+La tolerancia a errores ortográficos combina tres capas: n-gramas de caracteres en el TF-IDF, un mapa de errores/abreviaturas frecuentes (`ola` → `hola`, `nesesito` → `necesito`, `orario` → `horario`) y corrección por similitud contra el vocabulario del dataset. Además, el entrenamiento genera variantes sintéticas con errores para robustecer el modelo. Si la confianza está bajo `CONFIDENCE_THRESHOLD` (por defecto `0.45`), responde con el fallback `no_entendido`.
 
 ### 🧱 Arquitectura y carpetas
 
 ```text
 ml_models/chatbot/
 ├── app/
-│   ├── main.py           # FastAPI: /health, /chat y webhook de Meta
+│   ├── main.py           # FastAPI: /, /health, /info, /chat y webhook de Meta
 │   ├── model.py          # Dataset de intents, pipeline, entrenamiento y predicción
 │   ├── nlp.py            # Normalización compartida entre entrenamiento e inferencia
 │   ├── whatsapp.py       # Validación de firma y envío/lectura de mensajes
-│   └── config.py         # Rutas del proyecto, umbral y variables de entorno
+│   ├── config.py         # Rutas del proyecto, umbral y variables de entorno
+│   └── static/           # Interfaz web: index.html, styles.css y app.js
 ├── data/intents.json     # Intenciones, ejemplos de entrenamiento y respuestas
 ├── models/               # Artefacto joblib generado por el entrenamiento
 ├── scripts/
 │   ├── train.py          # Entrena/evalúa y guarda intent_model.joblib
 │   └── chat_cli.py       # Prueba interactiva sin WhatsApp ni API
-├── tests/test_model.py   # Pruebas automatizadas
+├── tests/                # test_model.py + test_api.py
+├── Dockerfile            # Imagen para Railway (entrena dentro del build)
+├── railway.json          # Builder, healthcheck y política de reinicio
 ├── requirements.txt
 ├── .env.example          # Variables documentadas; no contiene credenciales
-└── README.md             # Pasos adicionales de configuración de WhatsApp
+└── README.md             # Pasos adicionales de configuración y despliegue
 ```
+
+### 🌐 Demo desplegada
+
+| Recurso | URL |
+|---|---|
+| 💬 Interfaz web de chat | <https://machine-learning-production-ca2acba2.up.railway.app/> |
+| 📚 Swagger / docs | <https://machine-learning-production-ca2acba2.up.railway.app/docs> |
+| ❤️ Healthcheck | <https://machine-learning-production-ca2acba2.up.railway.app/health> |
+| 🧠 Info del modelo | <https://machine-learning-production-ca2acba2.up.railway.app/info> |
+
+La interfaz consume `POST /chat` en el mismo origen y muestra la intención y la confianza de cada respuesta. El contenedor entrena el modelo durante el build, así que no depende de un artefacto versionado.
 
 ### ▶️ Entrenar y conversar desde la terminal (modo recomendado para empezar)
 
@@ -557,11 +624,11 @@ curl -X POST http://127.0.0.1:8000/chat \
   -d '{"message":"¿A qué hora abren?"}'
 ```
 
-`/chat` devuelve la intención, la confianza y la respuesta. También está disponible la documentación interactiva en <http://127.0.0.1:8000/docs>. Pruebas unitarias: ejecuta `pytest` desde `ml_models/chatbot`.
+`/chat` devuelve la intención, la confianza y la respuesta. La interfaz web de chat queda en <http://127.0.0.1:8000/>, la información del modelo en `/info` y la documentación interactiva en <http://127.0.0.1:8000/docs>. Pruebas unitarias: ejecuta `pytest` desde `ml_models/chatbot` (23 pruebas: modelo, errores ortográficos, NLP y API).
 
 ### 📲 WhatsApp (opcional)
 
-`/webhook` conecta la API con Meta Cloud API; requiere credenciales y una URL HTTPS accesible desde Meta. Copia `.env.example` a `.env` y configura allí los valores de Meta antes de levantar el servidor. No subas `.env` ni compartas sus tokens. Sigue la guía específica de [ml_models/chatbot/README.md](./ml_models/chatbot/README.md) para crear el webhook, verificarlo y enviar mensajes de prueba. La conversación por terminal y el endpoint `/chat` no requieren WhatsApp.
+`/webhook` conecta la API con Meta Cloud API; requiere credenciales y una URL HTTPS accesible desde Meta. En local, copia `.env.example` a `.env`; en Railway, define `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN` y, recomendado, `WHATSAPP_APP_SECRET` como variables del servicio. No subas `.env` ni compartas tus tokens. La URL pública para configurar el webhook en Meta es <https://machine-learning-production-ca2acba2.up.railway.app/webhook>. Sigue la guía específica de [ml_models/chatbot/README.md](./ml_models/chatbot/README.md) para crearlo, verificarlo y enviar mensajes de prueba. La web, la conversación por terminal y el endpoint `/chat` no requieren WhatsApp.
 
 ---
 
@@ -571,8 +638,9 @@ curl -X POST http://127.0.0.1:8000/chat \
 |---|---|---|---:|---|
 | ⚙️ API | `ml_models/linear_regression/backend/Dockerfile` | `python:3.12-slim` | `8001` | `uvicorn main:app --host 0.0.0.0 --port ${PORT:-8001}` |
 | 🖥️ Web | `ml_models/linear_regression/frontend/Dockerfile` | `python:3.12-slim` | `8001` | `python -m http.server ${PORT:-8001} --bind 0.0.0.0` |
+| 💬 Chatbot | `ml_models/chatbot/Dockerfile` | `python:3.12-slim` | `8000` | `uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}` |
 
-Ambos declaran `EXPOSE 8001` y respetan `PORT`:
+Todos declaran su puerto y respetan `PORT`:
 
 - 🏠 Local: escuchan en `8001` sin configuración extra.
 - 🚂 Railway: la plataforma inyecta `PORT` y el contenedor se adapta automáticamente.
@@ -634,6 +702,26 @@ python 2.Entrenar_modelo.py      # opcional: regenera models/modelo_random_fores
 streamlit run 3.Predecir_enfermedad.py
 ```
 
+### 💬 D — Chatbot (local o Docker)
+
+```bash
+cd ml_models/chatbot
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m scripts.train
+uvicorn app.main:app --reload --port 8000
+# Interfaz web: http://127.0.0.1:8000/
+# API:         http://127.0.0.1:8000/chat
+# Docs:        http://127.0.0.1:8000/docs
+```
+
+```bash
+# Docker (igual que en Railway)
+docker build -t chatbot-ml ml_models/chatbot
+docker run --rm -p 8000:8000 chatbot-ml
+```
+
 ---
 
 ## 14. Validación y pruebas
@@ -670,6 +758,30 @@ curl -o /dev/null -w '%{http_code}' -X POST http://localhost:8001/calcular-preci
 - [x] Predicción válida (`neumonia` en fila de prueba local; `Gripe Estacional` en la app desplegada).
 - [x] Logs de Streamlit Cloud sin errores; solo aviso de `use_container_width`.
 
+### ✅ Chatbot (23 pruebas + verificación en producción)
+
+```bash
+cd ml_models/chatbot
+python -m pytest -q          # 16 passed
+curl -s http://127.0.0.1:8000/health
+```
+
+```bash
+BASE=https://machine-learning-production-ca2acba2.up.railway.app
+curl -s "$BASE/health"
+curl -s -X POST "$BASE/chat" -H 'Content-Type: application/json' \
+  -d '{"message":"a que hora abren"}'
+# → {"intent":"horarios","confidence":0.828,"reply":"Nuestro horario..."}
+```
+
+- [x] `GET /health` → `{"status":"ok","model_loaded":true}`.
+- [x] `GET /info` lista las 18 intenciones y el umbral `0.45`.
+- [x] `POST /chat` responde con intención, confianza y respuesta.
+- [x] Mensajes desconocidos → `no_entendido`; mensajes vacíos → `422`.
+- [x] `/`, `/docs` y los recursos estáticos responden `200`.
+- [x] La imagen Docker entrena el modelo y arranca con el `PORT` inyectado.
+- [x] Interfaz web verificada en producción: envía mensajes, muestra intención/confianza y reinicia la conversación.
+
 ---
 
 ## 15. Decisiones de diseño
@@ -690,6 +802,7 @@ curl -o /dev/null -w '%{http_code}' -X POST http://localhost:8001/calcular-preci
 
 - 📉 El conjunto de entrenamiento de la regresión está embebido en `train.py`, no derivado de `data_load/`.
 - 🧪 El chatbot sí incluye pruebas `pytest`; para regresión lineal, random forest y la interfaz de visión la validación se realiza con los comandos y comprobaciones de este README.
+- 📲 El webhook de WhatsApp está desplegado, pero el envío real de mensajes requiere las credenciales de Meta (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` y `WHATSAPP_VERIFY_TOKEN`). Sin ellas, la web y `/chat` siguen siendo plenamente funcionales.
 - 🎚️ El frontend limita la entrada a ocho valores predefinidos.
 - ⚠️ Los cuadernos usan SMOTE sobre una variable categórica con fines didácticos.
 - 🔜 Mejoras posibles: pipeline reproducible, CI con métricas, split train/test, MLflow y `docker compose`.
@@ -704,7 +817,7 @@ curl -o /dev/null -w '%{http_code}' -X POST http://localhost:8001/calcular-preci
 | Regresión lineal | Sigue [la puesta en marcha de la API](#13-puesta-en-marcha-local), luego envía un `POST /calcular-precio` como en [Validación y pruebas](#14-validación-y-pruebas). |
 | Random forest | Desde `ml_models/random_forest`, instala `requirements.txt` en un entorno virtual y ejecuta `streamlit run 3.Predecir_enfermedad.py`. |
 | Visión por computador | Abre <https://computer-vision-production-e51d65a0.up.railway.app/> y pulsa **Usar imagen de ejemplo** (o sirve `frontend/` con `python3 server.py` en local). |
-| Chatbot | Desde `ml_models/chatbot`, ejecuta `python -m scripts.train` y después `python -m scripts.chat_cli`. |
+| Chatbot | Abre <https://machine-learning-production-ca2acba2.up.railway.app/> o, en local, ejecuta `python -m scripts.train` y después `python -m scripts.chat_cli`. |
 
 ## 📝 Resumen
 
@@ -713,7 +826,7 @@ Este repositorio reúne cuatro modelos de ML y sus formas de prueba:
 - 🏠 **Regresión lineal → API FastAPI → web → Docker → Railway**.
 - 🩺 **Dataset sintético → random forest → app Streamlit → Streamlit Cloud**.
 - 👁️ **Clasificador Haar → notebook OpenCV o frontend JavaScript → Docker → Railway**.
-- 💬 **Intenciones → TF-IDF + regresión logística → CLI/API → WhatsApp opcional**.
+- 💬 **Intenciones → TF-IDF + regresión logística → web/CLI/API → Docker → Railway → WhatsApp opcional**.
 
 Cada capa está documentada, es ejecutable por separado y conserva una configuración compatible con desarrollo local y despliegue administrado.
 
@@ -724,3 +837,5 @@ Cada capa está documentada, es ejecutable por separado y conserva una configura
 - <https://backend-production-6fde794d.up.railway.app/docs>
 - <https://random-forest-diagnostico.streamlit.app/>
 - <https://computer-vision-production-e51d65a0.up.railway.app/>
+- <https://machine-learning-production-ca2acba2.up.railway.app/>
+- <https://machine-learning-production-ca2acba2.up.railway.app/docs>

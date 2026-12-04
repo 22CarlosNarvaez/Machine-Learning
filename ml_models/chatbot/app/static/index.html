@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="CHATIA · Centro de ayuda con Sofía, una asistente virtual conversacional para horarios, precios, servicios, citas y atención personalizada."
+    />
+    <meta name="theme-color" content="#081f27" />
+    <title>CHATIA · Centro de ayuda</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22><rect width=%2248%22 height=%2248%22 rx=%2213%22 fill=%22%230b2b33%22/><path d=%22M10 18a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-9l-6 6v-6h-1a6 6 0 0 1-6-6v-8Z%22 fill=%22none%22 stroke=%22%23d3b15f%22 stroke-width=%222.6%22 stroke-linejoin=%22round%22/><circle cx=%2218%22 cy=%2222%22 r=%221.9%22 fill=%22%23f0d79a%22/><circle cx=%2224%22 cy=%2222%22 r=%221.9%22 fill=%22%238fe0d4%22/><circle cx=%2230%22 cy=%2222%22 r=%221.9%22 fill=%22%23f0d79a%22/></svg>"
+    />
+    <link rel="stylesheet" href="/static/styles.css?v=5" />
+  </head>
+  <body>
+    <a class="skip-link" href="#message">Ir al chat</a>
+
+    <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+      <defs>
+        <linearGradient id="logo-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#0f5d57" />
+          <stop offset="1" stop-color="#071f29" />
+        </linearGradient>
+        <linearGradient id="logo-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f0d79a" />
+          <stop offset="1" stop-color="#bd9a43" />
+        </linearGradient>
+      </defs>
+
+      <symbol id="i-logo" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="13" fill="url(#logo-bg)" />
+        <path
+          d="M10 18a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-9l-6 6v-6h-1a6 6 0 0 1-6-6v-8Z"
+          fill="none"
+          stroke="url(#logo-gold)"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle cx="18" cy="22" r="1.9" fill="#f0d79a" />
+        <circle cx="24" cy="22" r="1.9" fill="#8fe0d4" />
+        <circle cx="30" cy="22" r="1.9" fill="#f0d79a" />
+      </symbol>
+
+      <symbol id="i-home" viewBox="0 0 24 24">
+        <path d="M3 10.8 12 3l9 7.8" />
+        <path d="M5.5 9.5V21h13V9.5" />
+        <path d="M9.5 21v-6h5v6" />
+      </symbol>
+      <symbol id="i-services" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7.5" height="7.5" rx="2" />
+        <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" />
+        <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" />
+        <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" />
+      </symbol>
+      <symbol id="i-tag" viewBox="0 0 24 24">
+        <path d="M20.6 13.2 12.9 20.9a2 2 0 0 1-2.8 0L3.1 13.9a2 2 0 0 1-.6-1.4V5a2 2 0 0 1 2-2h7.5a2 2 0 0 1 1.4.6l7 7a2 2 0 0 1 .2 2.6Z" />
+        <circle cx="8.2" cy="8.2" r="1.4" />
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24">
+        <path d="M20 10.5c0 5.5-8 11-8 11s-8-5.5-8-11a8 8 0 1 1 16 0Z" />
+        <circle cx="12" cy="10.5" r="2.6" />
+      </symbol>
+      <symbol id="i-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="3.6" />
+        <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3.2 2" />
+      </symbol>
+      <symbol id="i-clipboard" viewBox="0 0 24 24">
+        <rect x="5" y="4" width="14" height="17" rx="2.5" />
+        <path d="M9 4.5V3h6v1.5M9 10h6M9 14h6" />
+      </symbol>
+      <symbol id="i-headset" viewBox="0 0 24 24">
+        <path d="M4 13v-1a8 8 0 0 1 16 0v1" />
+        <path d="M4 13v3.5A2.5 2.5 0 0 0 6.5 19H8v-6H6.5A2.5 2.5 0 0 0 4 15.5Z" />
+        <path d="M20 13v3.5A2.5 2.5 0 0 1 17.5 19H16v-6h1.5a2.5 2.5 0 0 1 2.5 2.5Z" />
+      </symbol>
+      <symbol id="i-send" viewBox="0 0 24 24">
+        <path d="m3.5 20.5 17-8.5-17-8.5 2.8 6.8L15 12l-8.7 1.7-2.8 6.8Z" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3 20 6v5.5c0 5-3.4 8.2-8 9.5-4.6-1.3-8-4.5-8-9.5V6l8-3Z" />
+        <path d="m8.5 12 2.4 2.4 4.6-5" />
+      </symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24">
+        <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8" />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12.5 4.5 4.5L19 7.5" />
+      </symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24">
+        <path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2Z" />
+      </symbol>
+    </svg>
+
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="CHATIA, inicio">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><use href="#i-logo" /></svg>
+          </span>
+          <span class="brand__text">
+            <strong>CHATIA</strong>
+            <small>Asistentes virtuales</small>
+          </span>
+        </a>
+
+        <nav class="side-nav" aria-label="Accesos rápidos">
+          <button class="side-link is-active" type="button" data-prompt="Hola, necesito ayuda">
+            <svg class="icon" aria-hidden="true"><use href="#i-home" /></svg>
+            <span>Inicio</span>
+          </button>
+          <button class="side-link" type="button" data-prompt="¿Qué servicios tienen?">
+            <svg class="icon" aria-hidden="true"><use href="#i-services" /></svg>
+            <span>Servicios</span>
+          </button>
+          <button class="side-link" type="button" data-prompt="¿Cuáles son los precios?">
+            <svg class="icon" aria-hidden="true"><use href="#i-tag" /></svg>
+            <span>Precios</span>
+          </button>
+          <button class="side-link" type="button" data-prompt="¿Dónde están ubicados?">
+            <svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>
+            <span>Ubicación</span>
+          </button>
+          <button class="side-link" type="button" data-prompt="Quiero hablar con un asesor">
+            <svg class="icon" aria-hidden="true"><use href="#i-headset" /></svg>
+            <span>Contacto</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-card">
+          <span class="eyebrow">Sofía está aquí</span>
+          <p>Conversación natural, respuestas inmediatas.</p>
+          <span class="pill pill--light">
+            <span class="dot"></span>
+            Atención 24/7
+          </span>
+        </div>
+
+        <div class="sidebar-foot">
+          <p>CHATIA · Asistentes virtuales</p>
+          <p>Medellín, Colombia</p>
+          <p class="sidebar-foot__muted">© 2026 CHATIA</p>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div class="topbar__left">
+            <div class="mobile-brand">
+              <span class="brand__mark" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><use href="#i-logo" /></svg>
+              </span>
+              <strong>CHATIA</strong>
+            </div>
+            <nav class="breadcrumb" aria-label="Ruta de navegación">
+              <span>Centro de ayuda</span>
+              <span class="breadcrumb__sep" aria-hidden="true">/</span>
+              <strong>Sofía · Asistente virtual</strong>
+            </nav>
+          </div>
+
+          <div class="topbar__right">
+            <div class="topbar-status" id="status">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="status-text">Conectando…</span>
+            </div>
+            <button class="btn btn--primary" id="reset" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>
+              <span>Nueva conversación</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="chat-panel" aria-label="Chat de soporte">
+          <div class="chat-scroll" id="chat-scroll">
+            <section class="welcome" id="welcome">
+              <span class="pill pill--accent">
+                <svg class="icon" aria-hidden="true"><use href="#i-spark" /></svg>
+                Sofía · Asistente virtual
+              </span>
+              <h1>Hola, soy Sofía. ¿En qué te ayudo?</h1>
+              <p class="welcome__lead">
+                Soy la asistente virtual de CHATIA. Entiendo tus mensajes aunque escribas
+                rápido o con errores, y te respondo como si estuviéramos conversando. También
+                puedo conectarte con una persona del equipo.
+              </p>
+
+              <ul class="trust" aria-label="Beneficios del servicio">
+                <li>
+                  <svg class="icon" aria-hidden="true"><use href="#i-bolt" /></svg>
+                  Respuesta inmediata
+                </li>
+                <li>
+                  <svg class="icon" aria-hidden="true"><use href="#i-user" /></svg>
+                  Asesor humano disponible
+                </li>
+                <li>
+                  <svg class="icon" aria-hidden="true"><use href="#i-shield" /></svg>
+                  Conversación segura
+                </li>
+              </ul>
+
+              <div class="welcome__grid">
+                <button class="topic" type="button" data-prompt="¿A qué hora abren?">
+                  <span class="topic__icon"><svg class="icon" aria-hidden="true"><use href="#i-clock" /></svg></span>
+                  <span class="topic__text">
+                    <strong>Horarios</strong>
+                    <small>Lun–Vie 8:00–18:00</small>
+                  </span>
+                  <svg class="icon topic__arrow" aria-hidden="true"><use href="#i-arrow" /></svg>
+                </button>
+
+                <button class="topic" type="button" data-prompt="¿Cuánto cuesta el servicio?">
+                  <span class="topic__icon"><svg class="icon" aria-hidden="true"><use href="#i-tag" /></svg></span>
+                  <span class="topic__text">
+                    <strong>Precios</strong>
+                    <small>Conoce nuestras tarifas</small>
+                  </span>
+                  <svg class="icon topic__arrow" aria-hidden="true"><use href="#i-arrow" /></svg>
+                </button>
+
+                <button class="topic" type="button" data-prompt="¿Dónde están ubicados?">
+                  <span class="topic__icon"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg></span>
+                  <span class="topic__text">
+                    <strong>Ubicación</strong>
+                    <small>Estamos en Medellín</small>
+                  </span>
+                  <svg class="icon topic__arrow" aria-hidden="true"><use href="#i-arrow" /></svg>
+                </button>
+
+                <button class="topic" type="button" data-prompt="Quiero hablar con un asesor">
+                  <span class="topic__icon"><svg class="icon" aria-hidden="true"><use href="#i-user" /></svg></span>
+                  <span class="topic__text">
+                    <strong>Asesor</strong>
+                    <small>Habla con una persona</small>
+                  </span>
+                  <svg class="icon topic__arrow" aria-hidden="true"><use href="#i-arrow" /></svg>
+                </button>
+
+                <button class="topic" type="button" data-prompt="¿Qué servicios ofrecen?">
+                  <span class="topic__icon"><svg class="icon" aria-hidden="true"><use href="#i-services" /></svg></span>
+                  <span class="topic__text">
+                    <strong>Servicios</strong>
+                    <small>Soluciones a tu medida</small>
+                  </span>
+                  <svg class="icon topic__arrow" aria-hidden="true"><use href="#i-arrow" /></svg>
+                </button>
+
+                <button class="topic" type="button" data-prompt="Quiero agendar una cita">
+                  <span class="topic__icon"><svg class="icon" aria-hidden="true"><use href="#i-clipboard" /></svg></span>
+                  <span class="topic__text">
+                    <strong>Agendar cita</strong>
+                    <small>Reserva una reunión</small>
+                  </span>
+                  <svg class="icon topic__arrow" aria-hidden="true"><use href="#i-arrow" /></svg>
+                </button>
+              </div>
+            </section>
+
+            <div class="log" id="messages" role="log" aria-live="polite" aria-label="Conversación"></div>
+          </div>
+
+          <div class="composer-wrap">
+            <div class="suggestions" id="suggestions" aria-label="Preguntas sugeridas">
+              <span class="suggestions__label">Prueba:</span>
+              <button type="button" data-prompt="¿A qué hora abren?">Horarios</button>
+              <button type="button" data-prompt="¿Cuánto cuesta?">Precios</button>
+              <button type="button" data-prompt="¿Dónde están ubicados?">Ubicación</button>
+              <button type="button" data-prompt="Quiero hablar con un asesor">Asesor</button>
+              <button type="button" data-prompt="¿Qué servicios ofrecen?">Servicios</button>
+              <button type="button" data-prompt="Quiero agendar una cita">Citas</button>
+              <button type="button" data-prompt="¿Qué puedes hacer?">Ayuda</button>
+            </div>
+
+            <form class="composer" id="chat-form" autocomplete="off">
+              <label class="sr-only" for="message">Escribe tu mensaje</label>
+              <input
+                id="message"
+                name="message"
+                type="text"
+                placeholder="Escríbele a Sofía…"
+                maxlength="1000"
+                enterkeyhint="send"
+                aria-describedby="composer-hint"
+                required
+              />
+              <button class="send" id="send" type="submit" aria-label="Enviar mensaje">
+                <svg class="icon" aria-hidden="true"><use href="#i-send" /></svg>
+                <span class="spinner" aria-hidden="true"></span>
+              </button>
+            </form>
+            <p class="composer-hint" id="composer-hint">
+              <svg class="icon" aria-hidden="true"><use href="#i-shield" /></svg>
+              Sofía responde con IA. No compartas información sensible.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <aside class="rail" aria-label="Información de atención">
+        <section class="rail-card">
+          <div class="rail-card__head">
+            <h2>Horario de atención</h2>
+            <svg class="icon" aria-hidden="true"><use href="#i-clock" /></svg>
+          </div>
+          <ul class="hours">
+            <li><span>Lunes a viernes</span><strong>8:00 – 18:00</strong></li>
+            <li><span>Sábados</span><strong>9:00 – 13:00</strong></li>
+            <li><span>Domingos</span><strong class="is-muted">Cerrado</strong></li>
+          </ul>
+        </section>
+
+        <section class="rail-card">
+          <div class="rail-card__head">
+            <h2>Contacto</h2>
+            <svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>
+          </div>
+          <p class="rail-card__lead">Medellín, Antioquia</p>
+          <p class="rail-card__text">Atención nacional y acompañamiento personalizado.</p>
+          <button class="rail-link" type="button" data-prompt="¿Dónde están ubicados?">
+            Ver ubicación
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+          </button>
+        </section>
+
+        <section class="rail-card rail-card--dark">
+          <span class="eyebrow eyebrow--light">Atención personalizada</span>
+          <h2>¿Prefieres hablar con una persona?</h2>
+          <p>Un asesor de nuestro equipo te contactará por este mismo chat.</p>
+          <button class="btn btn--light" type="button" data-prompt="Quiero hablar con un asesor">
+            Solicitar asesor
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+          </button>
+        </section>
+
+        <section class="rail-card rail-card--privacy">
+          <svg class="icon" aria-hidden="true"><use href="#i-shield" /></svg>
+          <div>
+            <strong>Privacidad</strong>
+            <p>Tus mensajes se procesan con un modelo de IA. Evita compartir datos sensibles.</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <script src="/static/app.js?v=5" defer></script>
+  </body>
+</html>
