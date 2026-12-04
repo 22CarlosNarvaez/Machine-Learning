@@ -14,6 +14,7 @@ frontend/
 │   ├── haarcascade_frontalface_default.xml  # el modelo del cuaderno
 │   ├── ejemplo.webp                   # imagen de prueba
 │   └── main.ipynb                     # cuaderno original, enlazado en el pie
+├── server.py                          # servidor estático con MIME explícitos
 └── Dockerfile                         # despliegue como sitio estático
 ```
 
@@ -33,16 +34,23 @@ que servir la carpeta por HTTP:
 
 ```bash
 cd ml_models/computer_vision/frontend
-python3 -m http.server 8001 --bind 0.0.0.0
+python3 server.py
 # → http://localhost:8001
 ```
+
+`server.py` registra los tipos MIME que necesita el sitio (por ejemplo `.webp`),
+que `python3 -m http.server` no reconoce en algunas imágenes de Python.
 
 ## Desplegar
 
 Es un sitio estático: GitHub Pages, Netlify, Vercel, Railway (servicio estático)
 o cualquier servidor que sirva archivos. Publica **toda la carpeta `frontend/`**
-(incluidos `assets/` y los `.js`). El `Dockerfile` incluido sirve el mismo contenido
-en el puerto `8001` (respeta `PORT` si la plataforma lo inyecta).
+(incluidos `assets/` y los `.js`). El `Dockerfile` incluido ejecuta `server.py`,
+que sirve el mismo contenido en el puerto indicado por `PORT` (por defecto `8001`)
+y registra los MIME que `python:*-slim` no trae (por ejemplo `.webp`).
+
+Despliegue actual en Railway:
+<https://computer-vision-production-e51d65a0.up.railway.app/>
 
 ```bash
 docker build -t detector-rostros-web .

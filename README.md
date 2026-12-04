@@ -4,12 +4,12 @@ Repositorio de trabajo del trimestre con **cuatro proyectos de machine learning*
 
 - 🏠 **Regresión lineal**: estimador del precio de viviendas, expuesto como API REST y consumido por una web estática en **Railway**.
 - 🩺 **Random forest**: clasificador demostrativo de condiciones a partir de 34 variables sintéticas, servido como app **Streamlit Cloud**.
-- 👁️ **Visión por computador**: detector de rostros Haar Cascade, ejecutable desde un cuaderno de Python o en el navegador.
+- 👁️ **Visión por computador**: detector de rostros Haar Cascade, ejecutable desde un cuaderno de Python o en el navegador, con frontend desplegado en **Railway**.
 - 💬 **Chatbot**: clasificador de intenciones con TF-IDF y regresión logística, utilizable por terminal, API y, opcionalmente, WhatsApp.
 
-> Los despliegues públicos documentados corresponden a regresión lineal y random forest. Visión por computador y chatbot se prueban localmente.
+> Los despliegues públicos documentados corresponden a regresión lineal, random forest y el frontend de visión por computador. El chatbot se prueba localmente.
 
-> 🔄 **Última actualización del README:** 1 de diciembre de 2026.
+> 🔄 **Última actualización del README:** 3 de diciembre de 2026.
 > 🐙 Repositorio: <https://github.com/22CarlosNarvaez/Machine-Learning> · rama `master`.
 
 ---
@@ -22,6 +22,17 @@ Repositorio de trabajo del trimestre con **cuatro proyectos de machine learning*
 | ⚙️ **Backend — API de tasación** | Railway | **26 de noviembre de 2026** | <https://backend-production-6fde794d.up.railway.app/> | ✅ HTTP 200 |
 | 📚 **Documentación interactiva (FastAPI)** | Railway | **26 de noviembre de 2026** | <https://backend-production-6fde794d.up.railway.app/docs> | ✅ HTTP 200 |
 | 🩺 **App Streamlit — Diagnóstico clínico** | Streamlit Community Cloud | **27 de noviembre de 2026** (15:33 UTC) | <https://random-forest-diagnostico.streamlit.app/> | ✅ En producción |
+| 👁️ **Detector de rostros — Visión por computador** | Railway | **3 de diciembre de 2026** | <https://computer-vision-production-e51d65a0.up.railway.app/> | ✅ HTTP 200 |
+
+### 🔗 Lista rápida de enlaces
+
+```text
+🏠 Frontend tasador      https://frontend-production-c05c3d55.up.railway.app/
+⚙️ Backend API           https://backend-production-6fde794d.up.railway.app/
+📚 Swagger / docs        https://backend-production-6fde794d.up.railway.app/docs
+🩺 Streamlit diagnóstico https://random-forest-diagnostico.streamlit.app/
+👁️ Detector de rostros   https://computer-vision-production-e51d65a0.up.railway.app/
+```
 
 ### 🔎 Verificación rápida de los enlaces
 
@@ -29,6 +40,7 @@ Repositorio de trabajo del trimestre con **cuatro proyectos de machine learning*
 curl -s -o /dev/null -w 'frontend %{http_code}\n' https://frontend-production-c05c3d55.up.railway.app/
 curl -s -o /dev/null -w 'backend  %{http_code}\n' https://backend-production-6fde794d.up.railway.app/
 curl -s -o /dev/null -w 'docs     %{http_code}\n' https://backend-production-6fde794d.up.railway.app/docs
+curl -s -o /dev/null -w 'vision   %{http_code}\n' https://computer-vision-production-e51d65a0.up.railway.app/
 ```
 
 > 💡 La URL de Streamlit pasa por el flujo de autenticación de Streamlit Cloud; ábrela en el navegador para usar la app.
@@ -65,10 +77,10 @@ El repositorio contiene **cuatro modelos/pipelines** con enfoques distintos:
 |---|---|---|---|---|
 | 🏠 Regresión lineal | Tasar viviendas según superficie | `LinearRegression` (scikit-learn) | FastAPI + HTML/CSS/JS | 🚂 Railway (2 servicios) |
 | 🩺 Random forest | Clasificar una condición a partir de 34 variables sintéticas | `RandomForestClassifier` | Streamlit | ☁️ Streamlit Community Cloud |
-| 👁️ Visión por computador | Detectar rostros en imágenes o video | Haar Cascade (OpenCV en notebook; implementación JS en navegador) | Cuaderno Jupyter o frontend estático | Local |
+| 👁️ Visión por computador | Detectar rostros en imágenes o video | Haar Cascade (OpenCV en notebook; implementación JS en navegador) | Cuaderno Jupyter o frontend estático | 🚂 Railway (frontend) |
 | 💬 Chatbot | Clasificar la intención de mensajes y elegir una respuesta | TF-IDF + `LogisticRegression` (scikit-learn) | CLI + FastAPI; integración opcional con WhatsApp Cloud API | Local |
 
-Cada proyecto se ejecuta por separado. La regresión tiene API y frontend en contenedores distintos; random forest usa Streamlit; visión por computador procesa en el navegador o en Jupyter; el chatbot se ejecuta en terminal o como API.
+Cada proyecto se ejecuta por separado. La regresión tiene API y frontend en contenedores distintos; random forest usa Streamlit; visión por computador procesa en el navegador (desplegado en Railway) o en Jupyter; el chatbot se ejecuta en terminal o como API.
 
 ---
 
@@ -107,7 +119,7 @@ flowchart TB
         PKL --> ST[3.Predecir_enfermedad.py]
     end
 
-    subgraph CV[👁️ computer_vision/ — navegador o Jupyter]
+    subgraph CV[👁️ computer_vision/ — Railway, navegador o Jupyter]
         CASCADE[(Haar Cascade XML)] --> CVJS[haar.js + Web Worker]
         CVJS --> CVUI[frontend: imagen o cámara]
         CASCADE --> CVNB[main.ipynb + OpenCV]
@@ -199,11 +211,12 @@ Machine-Learning/
 │   ├── main.ipynb                              # Experimento original con OpenCV
 │   ├── faces.webp                              # Imagen usada por el cuaderno
 │   ├── haarcascade_frontalface_default.xml     # Clasificador Haar
-│   └── frontend/                               # Aplicación estática, no requiere backend
+│   └── frontend/                               # Aplicación estática desplegada en Railway
 │       ├── index.html / styles.css / app.js    # Interfaz, imagen y cámara
 │       ├── haar.js / haar-worker.js            # Detector JS y procesamiento en worker
 │       ├── assets/                             # XML, imagen de ejemplo y cuaderno
-│       └── Dockerfile                          # Servidor estático opcional
+│       ├── server.py                           # Servidor estático con MIME correctos
+│       └── Dockerfile                          # Imagen de despliegue en Railway
 │
 └── chatbot/                                    # 💬 Proyecto 4 — clasificación de intenciones
     ├── app/                                    # API, modelo, NLP, WhatsApp y config
@@ -255,6 +268,21 @@ Machine-Learning/
 ```
 
 > 📝 Se corrigió `sckikit-learn` → `scikit-learn` y se añadió `joblib` en `requirements.txt`; sin ese cambio Streamlit Cloud no podía construir el entorno. La app pasó pruebas reales en producción: el botón **“Realizar Diagnóstico Integral”** devolvió `Gripe Estacional` con `30.5%` de confianza y su gráfico de probabilidades.
+
+### 👁️ 4.3 Visión por computador en Railway — 📅 3 de diciembre de 2026
+
+| Parámetro | Valor |
+|---|---|
+| Proyecto Railway | `comfortable-recreation` |
+| Servicio | `computer-vision` |
+| Directorio desplegado | `ml_models/computer_vision/frontend/` |
+| Imagen | `python:3.12-slim` + `Dockerfile` |
+| Servidor | `server.py` (`ThreadingHTTPServer`, respeta `${PORT}`) |
+| Dominio | <https://computer-vision-production-e51d65a0.up.railway.app/> |
+
+- El sitio es **100 % estático**: el detector Haar se ejecuta en el navegador y las imágenes no se envían a ningún servidor.
+- `server.py` registra los tipos MIME que faltan en `python:*-slim` (`.webp`, `.ipynb`, `.js`, `.css`, `.xml`, `.ico`); sin ese ajuste el botón **Usar imagen de ejemplo** rechazaba el archivo.
+- ✅ Verificado en producción: la imagen de ejemplo detecta **6 rostros** en ~916 ms, sin errores en consola y con todos los recursos en HTTP 200.
 
 ---
 
@@ -418,7 +446,7 @@ streamlit run 3.Predecir_enfermedad.py
 
 Detecta rostros frontales en imágenes o video mediante un clasificador **Haar Cascade** ya entrenado (`haarcascade_frontalface_default.xml`). No se entrena un modelo nuevo en este proyecto. Hay dos formas de probarlo:
 
-1. **Frontend web** — implementación JavaScript del detector; corre localmente en el navegador, sin API ni paquetes Python. Las imágenes y el video se procesan en el dispositivo.
+1. **Frontend web** — implementación JavaScript del detector, **desplegada en Railway**: <https://computer-vision-production-e51d65a0.up.railway.app/>. No hay API ni paquetes Python en el cliente; las imágenes y el video se procesan en el dispositivo.
 2. **Cuaderno Jupyter** — experimento original que usa OpenCV, `CascadeClassifier` y `detectMultiScale` con `faces.webp`.
 
 ### 🧱 Arquitectura y carpetas
@@ -449,9 +477,12 @@ Desde la raíz del repositorio:
 
 ```bash
 cd ml_models/computer_vision/frontend
-python3 -m http.server 8001
+python3 server.py
 # Abrir http://localhost:8001
 ```
+
+En producción no hace falta ejecutar nada: abre directamente
+<https://computer-vision-production-e51d65a0.up.railway.app/>.
 
 No abras `index.html` con `file://`: el navegador necesita HTTP para cargar el XML y el Web Worker. Pulsa **Usar imagen de ejemplo** para probar sin cámara, o carga una imagen propia.
 
@@ -648,7 +679,7 @@ curl -o /dev/null -w '%{http_code}' -X POST http://localhost:8001/calcular-preci
 3. ⚡ **Caché de modelo.** `lru_cache` reduce latencia en la API.
 4. 🌐 **CORS abierto.** Necesario porque la UI y la API están en dominios distintos de Railway.
 5. 🔌 **Puerto configurable.** `${PORT:-8001}` unifica local y entorno administrado.
-6. 🪶 **Frontend sin build step.** HTML/CSS/JS servidos con `http.server`.
+6. 🪶 **Frontend sin build step.** HTML/CSS/JS servidos con `server.py` (MIME explícitos) y desplegados como servicio independiente en Railway.
 7. 📍 **Rutas explícitas.** `BASE_DIR / "data" / ...` y `BASE_DIR / "models" / ...` funcionan sin importar el directorio actual.
 8. ✍️ **Commits en inglés.** Convención consistente, p. ej. `Fix random forest requirements for Streamlit deployment`.
 9. 🚀 **Despliegues aislados.** El alta de Streamlit Cloud no modificó los Dockerfiles ni los servicios de Railway.
@@ -672,7 +703,7 @@ curl -o /dev/null -w '%{http_code}' -X POST http://localhost:8001/calcular-preci
 |---|---|
 | Regresión lineal | Sigue [la puesta en marcha de la API](#13-puesta-en-marcha-local), luego envía un `POST /calcular-precio` como en [Validación y pruebas](#14-validación-y-pruebas). |
 | Random forest | Desde `ml_models/random_forest`, instala `requirements.txt` en un entorno virtual y ejecuta `streamlit run 3.Predecir_enfermedad.py`. |
-| Visión por computador | Sirve `ml_models/computer_vision/frontend/` con `python3 -m http.server 8001` desde esa carpeta y pulsa **Usar imagen de ejemplo**. |
+| Visión por computador | Abre <https://computer-vision-production-e51d65a0.up.railway.app/> y pulsa **Usar imagen de ejemplo** (o sirve `frontend/` con `python3 server.py` en local). |
 | Chatbot | Desde `ml_models/chatbot`, ejecuta `python -m scripts.train` y después `python -m scripts.chat_cli`. |
 
 ## 📝 Resumen
@@ -681,7 +712,7 @@ Este repositorio reúne cuatro modelos de ML y sus formas de prueba:
 
 - 🏠 **Regresión lineal → API FastAPI → web → Docker → Railway**.
 - 🩺 **Dataset sintético → random forest → app Streamlit → Streamlit Cloud**.
-- 👁️ **Clasificador Haar → notebook OpenCV o frontend JavaScript local**.
+- 👁️ **Clasificador Haar → notebook OpenCV o frontend JavaScript → Docker → Railway**.
 - 💬 **Intenciones → TF-IDF + regresión logística → CLI/API → WhatsApp opcional**.
 
 Cada capa está documentada, es ejecutable por separado y conserva una configuración compatible con desarrollo local y despliegue administrado.
@@ -692,3 +723,4 @@ Cada capa está documentada, es ejecutable por separado y conserva una configura
 - <https://backend-production-6fde794d.up.railway.app/>
 - <https://backend-production-6fde794d.up.railway.app/docs>
 - <https://random-forest-diagnostico.streamlit.app/>
+- <https://computer-vision-production-e51d65a0.up.railway.app/>
